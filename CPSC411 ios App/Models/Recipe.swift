@@ -1,0 +1,124 @@
+import UIKit
+
+enum RecipeCategory: String, CaseIterable {
+    case breakfast = "Breakfast"
+    case lunch = "Lunch"
+    case dinner = "Dinner"
+    case dessert = "Dessert"
+}
+
+struct Recipe {
+    var id = UUID()
+    var name: String
+    var category: RecipeCategory
+    var cookTimeMinutes: Int
+    var servings: Int
+    var isVegetarian: Bool
+    var ingredients: [String]
+    var steps: [String]
+
+    var keywords: [String]
+
+    var symbolName: String
+    var photo: UIImage? = nil
+
+    var thumbnail: UIImage? {
+        photo ?? UIImage(systemName: symbolName)
+    }
+
+    var summaryText: String {
+        "\(category.rawValue) • \(cookTimeMinutes) min • Serves \(servings)"
+    }
+}
+
+extension Recipe {
+    static let samples: [Recipe] = [
+        Recipe(name: "Margherita Pizza",
+               category: .dinner, cookTimeMinutes: 35, servings: 4, isVegetarian: true,
+               ingredients: ["1 lb pizza dough", "1/2 cup tomato sauce", "8 oz fresh mozzarella",
+                             "Fresh basil leaves", "2 tbsp olive oil", "Salt"],
+               steps: ["Preheat the oven to 475°F.",
+                       "Stretch the dough into a 12-inch round.",
+                       "Spread sauce, then add torn mozzarella.",
+                       "Bake 12–15 minutes until the crust is golden.",
+                       "Top with basil and a drizzle of olive oil."],
+               keywords: ["pizza", "flatbread"],
+               symbolName: "flame"),
+
+        Recipe(name: "Spaghetti Bolognese",
+               category: .dinner, cookTimeMinutes: 50, servings: 4, isVegetarian: false,
+               ingredients: ["12 oz spaghetti", "1 lb ground beef", "1 onion, diced",
+                             "2 garlic cloves", "1 can crushed tomatoes", "Parmesan"],
+               steps: ["Brown the beef with onion and garlic.",
+                       "Add tomatoes and simmer 30 minutes.",
+                       "Cook spaghetti in salted water until al dente.",
+                       "Toss pasta with sauce and top with parmesan."],
+               keywords: ["pasta", "spaghetti", "noodle", "noodles"],
+               symbolName: "fork.knife"),
+
+        Recipe(name: "Caesar Salad",
+               category: .lunch, cookTimeMinutes: 15, servings: 2, isVegetarian: true,
+               ingredients: ["1 head romaine lettuce", "1 cup croutons", "1/3 cup Caesar dressing",
+                             "1/4 cup shaved parmesan", "Lemon wedge"],
+               steps: ["Wash and chop the romaine.",
+                       "Toss with dressing.",
+                       "Top with croutons, parmesan and a squeeze of lemon."],
+               keywords: ["salad", "lettuce", "greens", "vegetable"],
+               symbolName: "leaf"),
+
+        Recipe(name: "Fluffy Pancakes",
+               category: .breakfast, cookTimeMinutes: 20, servings: 3, isVegetarian: true,
+               ingredients: ["1 1/2 cups flour", "1 tbsp sugar", "2 tsp baking powder",
+                             "1 1/4 cups milk", "1 egg", "3 tbsp melted butter"],
+               steps: ["Whisk the dry ingredients together.",
+                       "Whisk milk, egg and butter, then fold into the dry mix.",
+                       "Cook 1/4 cup portions on a hot griddle until bubbles form.",
+                       "Flip and cook until golden."],
+               keywords: ["pancake", "crepe", "waffle", "griddle cake"],
+               symbolName: "cup.and.saucer"),
+
+        Recipe(name: "Chicken Tacos",
+               category: .dinner, cookTimeMinutes: 25, servings: 4, isVegetarian: false,
+               ingredients: ["1 lb chicken thighs", "8 small tortillas", "1 tbsp taco seasoning",
+                             "1 avocado", "Salsa", "Lime"],
+               steps: ["Season and grill the chicken, then slice.",
+                       "Warm the tortillas.",
+                       "Fill with chicken, avocado and salsa.",
+                       "Finish with a squeeze of lime."],
+               keywords: ["taco", "burrito", "tortilla", "quesadilla"],
+               symbolName: "takeoutbag.and.cup.and.straw"),
+
+        Recipe(name: "Classic Cheeseburger",
+               category: .lunch, cookTimeMinutes: 20, servings: 4, isVegetarian: false,
+               ingredients: ["1 lb ground beef", "4 burger buns", "4 cheddar slices",
+                             "Lettuce", "Tomato", "Pickles"],
+               steps: ["Form 4 patties and season with salt and pepper.",
+                       "Grill 3–4 minutes per side; add cheese at the end.",
+                       "Toast the buns.",
+                       "Assemble with lettuce, tomato and pickles."],
+               keywords: ["hamburger", "burger", "cheeseburger", "sandwich"],
+               symbolName: "fork.knife.circle"),
+
+        Recipe(name: "Tomato Basil Soup",
+               category: .lunch, cookTimeMinutes: 40, servings: 4, isVegetarian: true,
+               ingredients: ["2 cans whole tomatoes", "1 onion", "3 garlic cloves",
+                             "2 cups vegetable broth", "1/2 cup cream", "Fresh basil"],
+               steps: ["Sauté onion and garlic until soft.",
+                       "Add tomatoes and broth; simmer 20 minutes.",
+                       "Blend until smooth and stir in cream.",
+                       "Garnish with basil."],
+               keywords: ["soup", "stew", "bisque", "tomato"],
+               symbolName: "carrot"),
+
+        Recipe(name: "Chocolate Chip Cookies",
+               category: .dessert, cookTimeMinutes: 30, servings: 24, isVegetarian: true,
+               ingredients: ["2 1/4 cups flour", "1 cup butter", "3/4 cup brown sugar",
+                             "1/2 cup sugar", "2 eggs", "2 cups chocolate chips"],
+               steps: ["Cream butter and sugars.",
+                       "Beat in eggs, then mix in flour.",
+                       "Fold in chocolate chips.",
+                       "Bake at 375°F for 9–11 minutes."],
+               keywords: ["cookie", "cookies", "biscuit", "baked goods"],
+               symbolName: "birthday.cake")
+    ]
+}
