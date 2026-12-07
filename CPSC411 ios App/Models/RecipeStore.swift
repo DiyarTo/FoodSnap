@@ -1,13 +1,10 @@
 import CoreData
 import Foundation
-
-extension Notification.Name {
-    /// Posted by `RecipeStore` after recipes are added, changed or deleted.
-    static let recipesDidChange = Notification.Name("RecipeStore.recipesDidChange")
-}
+import Observation
 
 /// The cookbook. Recipes are saved with Core Data so they survive relaunches.
-/// Screens read `recipes` and listen for `.recipesDidChange` to refresh.
+/// It's `@Observable`: any SwiftUI view that reads `recipes` redraws when they change.
+@Observable
 final class RecipeStore {
     static let shared = RecipeStore(container: makeContainer())
 
@@ -31,19 +28,19 @@ final class RecipeStore {
         let entity = RecipeEntity(context: context)
         entity.createdAt = Date()
         apply(recipe, to: entity)
-        saveAndNotify()
+        saveAndReload()
     }
 
     func update(_ recipe: Recipe) {
         guard let entity = entity(withID: recipe.id) else { return }
         apply(recipe, to: entity)
-        saveAndNotify()
+        saveAndReload()
     }
 
     func delete(id: UUID) {
         guard let entity = entity(withID: id) else { return }
         context.delete(entity)
-        saveAndNotify()
+        saveAndReload()
     }
 
     /// Writes any pending changes to disk.
@@ -111,10 +108,9 @@ final class RecipeStore {
         save()
     }
 
-    private func saveAndNotify() {
+    private func saveAndReload() {
         save()
         reload()
-        NotificationCenter.default.post(name: .recipesDidChange, object: self)
     }
 
     private func reload() {
