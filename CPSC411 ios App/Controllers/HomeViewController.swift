@@ -2,6 +2,7 @@ import UIKit
 
 final class HomeViewController: UIViewController {
     private let summaryLabel = Theme.bodyLabel(color: .secondaryLabel)
+    private let mainStack = UIStackView()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -9,6 +10,18 @@ final class HomeViewController: UIViewController {
         view.backgroundColor = .systemBackground
         navigationItem.backButtonDisplayMode = .minimal
         buildLayout()
+        updateSpacing()
+        registerForTraitChanges([UITraitVerticalSizeClass.self]) { (self: Self, _: UITraitCollection) in
+            self.updateSpacing()
+        }
+        // Recipes added from the sheet don't trigger viewWillAppear, so listen for changes too.
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshSummary),
+                                               name: .recipesDidChange, object: nil)
+    }
+
+    // Tighter spacing in landscape on iPhone so everything fits without scrolling.
+    private func updateSpacing() {
+        mainStack.spacing = traitCollection.verticalSizeClass == .compact ? 20 : 40
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -43,38 +56,62 @@ final class HomeViewController: UIViewController {
 
         let textStack = UIStackView(arrangedSubviews: [headline, description, summaryLabel])
         textStack.axis = .vertical
-        textStack.alignment = .center
+        textStack.alignment = .fill
         textStack.spacing = 12
 
         let buttonStack = UIStackView(arrangedSubviews: [scanButton, browseButton, addButton])
         buttonStack.axis = .vertical
         buttonStack.spacing = 12
 
-        let mainStack = UIStackView(arrangedSubviews: [textStack, buttonStack])
+        [textStack, buttonStack].forEach(mainStack.addArrangedSubview)
         mainStack.axis = .vertical
-        mainStack.spacing = 40
         mainStack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(mainStack)
+
+        // When the content is taller than the screen (landscape, large text sizes) it scrolls
+        // instead of squashing the buttons; when it fits, it stays vertically centered.
+        let scrollView = UIScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scrollView)
+        scrollView.addSubview(mainStack)
 
         let guide = view.safeAreaLayoutGuide
+        let content = scrollView.contentLayoutGuide
+        let frame = scrollView.frameLayoutGuide
 
-        let preferredWidth = mainStack.widthAnchor.constraint(equalTo: guide.widthAnchor,
+        // Must outrank the labels' horizontal compression resistance (750). At .defaultHigh (also 750)
+        // Auto Layout could size the stack to a label's one-line width, which cut off the description
+        // and pushed content off-screen at large text sizes. Only the 500pt cap below may override it.
+        let preferredWidth = mainStack.widthAnchor.constraint(equalTo: frame.widthAnchor,
                                                               constant: -2 * Theme.margin)
-        preferredWidth.priority = .defaultHigh
+        preferredWidth.priority = .required - 1
+
+        let fillScreen = content.heightAnchor.constraint(equalTo: frame.heightAnchor)
+        fillScreen.priority = .defaultLow
 
         NSLayoutConstraint.activate([
-            mainStack.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
-            mainStack.centerYAnchor.constraint(equalTo: guide.centerYAnchor),
+            scrollView.topAnchor.constraint(equalTo: guide.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+
+            content.widthAnchor.constraint(equalTo: frame.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: frame.heightAnchor),
+            fillScreen,
+
+            mainStack.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            mainStack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             mainStack.widthAnchor.constraint(lessThanOrEqualToConstant: 500),
             preferredWidth,
-            mainStack.topAnchor.constraint(greaterThanOrEqualTo: guide.topAnchor, constant: Theme.margin),
-            mainStack.bottomAnchor.constraint(lessThanOrEqualTo: guide.bottomAnchor, constant: -Theme.margin)
+            mainStack.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: Theme.margin),
+            mainStack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -Theme.margin)
         ])
     }
 
-    private func refreshSummary() {
+    @objc private func refreshSummary() {
         let count = RecipeStore.shared.recipes.count
-        summaryLabel.text = "You have \(count) recipes in your cookbook."
+        summaryLabel.text = count == 1
+            ? "You have 1 recipe in your cookbook."
+            : "You have \(count) recipes in your cookbook."
     }
 
     private func presentAddRecipe() {

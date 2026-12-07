@@ -18,10 +18,22 @@ final class RecipeDetailViewController: UIViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             title: "Edit", primaryAction: UIAction { [weak self] _ in self?.editTapped() })
         stack = installScrollingStack()
+        // Edits are saved from a sheet, which doesn't trigger viewWillAppear, so listen for changes too.
+        NotificationCenter.default.addObserver(self, selector: #selector(recipesDidChange),
+                                               name: .recipesDidChange, object: nil)
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        reloadContent()
+    }
+
+    @objc private func recipesDidChange() {
+        guard RecipeStore.shared.recipe(withID: recipeID) != nil else {
+            // The recipe was deleted.
+            navigationController?.popViewController(animated: true)
+            return
+        }
         reloadContent()
     }
 
@@ -31,7 +43,7 @@ final class RecipeDetailViewController: UIViewController {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         let imageView = Theme.recipeImageView()
-        Theme.setImage(recipe.thumbnail, isPhoto: recipe.photo != nil, on: imageView)
+        Theme.setImage(for: recipe, on: imageView)
         imageView.heightAnchor.constraint(equalTo: imageView.widthAnchor, multiplier: 0.65).isActive = true
 
         let nameLabel = Theme.titleLabel(recipe.name)

@@ -5,9 +5,19 @@ enum RecipeCategory: String, CaseIterable {
     case lunch = "Lunch"
     case dinner = "Dinner"
     case dessert = "Dessert"
+
+    /// Icon used for new recipes in this category until they get a photo.
+    var symbolName: String {
+        switch self {
+        case .breakfast: "cup.and.saucer"
+        case .lunch: "takeoutbag.and.cup.and.straw"
+        case .dinner: "fork.knife"
+        case .dessert: "birthday.cake"
+        }
+    }
 }
 
-struct Recipe {
+struct Recipe: Identifiable, Equatable {
     var id = UUID()
     var name: String
     var category: RecipeCategory
@@ -17,17 +27,52 @@ struct Recipe {
     var ingredients: [String]
     var steps: [String]
 
+    /// Extra words used to match a scanned photo to this recipe (e.g. "pizza", "flatbread").
+    /// The words in the recipe's name are matched too.
     var keywords: [String]
 
     var symbolName: String
-    var photo: UIImage? = nil
+    var photoData: Data? = nil
+    var thumbnailData: Data? = nil
 
-    var thumbnail: UIImage? {
-        photo ?? UIImage(systemName: symbolName)
-    }
+    var photo: UIImage? { photoData.flatMap(UIImage.init(data:)) }
+    var photoThumbnail: UIImage? { thumbnailData.flatMap(UIImage.init(data:)) }
+    var symbolImage: UIImage? { UIImage(systemName: symbolName) }
 
     var summaryText: String {
         "\(category.rawValue) • \(cookTimeMinutes) min • Serves \(servings)"
+    }
+
+    /// Stores a photo (pass nil to remove it) plus a small square thumbnail for list rows.
+    mutating func setPhoto(_ image: UIImage?) {
+        photoData = image?.jpegData(compressionQuality: 0.85)
+        thumbnailData = image?.squareThumbnail(side: 44).jpegData(compressionQuality: 0.8)
+    }
+
+    /// Starting values for a brand-new recipe.
+    static func blank(category: RecipeCategory = .dinner) -> Recipe {
+        Recipe(name: "", category: category, cookTimeMinutes: 30, servings: 2, isVegetarian: false,
+               ingredients: [], steps: [], keywords: [], symbolName: category.symbolName)
+    }
+}
+
+extension Recipe {
+    /// One item per line, without blank lines or any "1." / "2)" / "•" / "-" the user typed in front.
+    static func lines(from text: String) -> [String] {
+        text.split(whereSeparator: \.isNewline)
+            .map { line in
+                line.trimmingCharacters(in: .whitespaces)
+                    .replacingOccurrences(of: #"^(\d+[.)]|[•*-])\s*"#, with: "", options: .regularExpression)
+            }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Comma- or newline-separated keywords, lowercased, with blanks and duplicates removed.
+    static func keywords(from text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(whereSeparator: { $0 == "," || $0.isNewline })
+            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 }
 

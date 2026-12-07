@@ -72,9 +72,33 @@ enum Theme {
         return imageView
     }
 
+    /// Photos fill the frame; SF Symbol placeholders sit centered at a fixed size.
     static func setImage(_ image: UIImage?, isPhoto: Bool, on imageView: UIImageView) {
-        imageView.image = isPhoto ? image : nil
-        imageView.contentMode = .scaleAspectFill
+        imageView.image = image
+        if isPhoto {
+            imageView.contentMode = .scaleAspectFill
+            imageView.preferredSymbolConfiguration = nil
+        } else {
+            imageView.contentMode = .center
+            imageView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 56, weight: .light)
+            imageView.tintColor = .secondaryLabel
+        }
+    }
+
+    /// Shows the recipe's photo, or its icon if it doesn't have one.
+    static func setImage(for recipe: Recipe, on imageView: UIImageView) {
+        let photo = recipe.photo
+        setImage(photo ?? recipe.symbolImage, isPhoto: photo != nil, on: imageView)
+    }
+
+    static func styleTextField(_ field: UITextField) {
+        field.borderStyle = .none
+        field.backgroundColor = box
+        field.font = .preferredFont(forTextStyle: .body)
+        field.adjustsFontForContentSizeCategory = true
+        field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 8, height: 1))
+        field.leftViewMode = .always
+        field.heightAnchor.constraint(greaterThanOrEqualToConstant: 40).isActive = true
     }
 }
 
@@ -123,6 +147,16 @@ extension UITableViewCell {
         content.text = recipe.name
         content.secondaryText = secondaryText ?? recipe.summaryText
         content.secondaryTextProperties.color = .secondaryLabel
+        if let thumbnail = recipe.photoThumbnail {
+            content.image = thumbnail
+        } else {
+            content.image = recipe.symbolImage
+            content.imageProperties.tintColor = .secondaryLabel
+            content.imageProperties.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 20)
+        }
+        content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
+        content.imageProperties.reservedLayoutSize = CGSize(width: 44, height: 44)
+        content.imageProperties.cornerRadius = Theme.cornerRadius
         contentConfiguration = content
         backgroundColor = Theme.box
         accessoryType = .disclosureIndicator

@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="1" systemVersion="11A491" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="false" userDefinedModelVersionIdentifier="">
-    <elements/>
+    <entity name="RecipeEntity" representedClassName="RecipeEntity" syncable="YES">
+        <attribute name="category" attributeType="String" defaultValueString="Dinner"/>
+        <attribute name="cookTimeMinutes" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="ingredients" attributeType="String" defaultValueString=""/>
+        <attribute name="isVegetarian" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="keywords" attributeType="String" defaultValueString=""/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="photoData" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="servings" attributeType="Integer 64" defaultValueString="1" usesScalarValueType="YES"/>
+        <attribute name="steps" attributeType="String" defaultValueString=""/>
+        <attribute name="symbolName" attributeType="String" defaultValueString="fork.knife"/>
+        <attribute name="thumbnailData" optional="YES" attributeType="Binary"/>
+    </entity>
 </model>
