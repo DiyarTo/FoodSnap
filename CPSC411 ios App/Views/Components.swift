@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A recipe photo filling its frame, or an SF Symbol centered on gray when there's no photo.
-/// Size it from outside, e.g. `.aspectRatio(1 / 0.65, contentMode: .fit)` or `.frame(height: 200)`.
 struct RecipeImage: View {
     let photo: UIImage?
     let symbolName: String
@@ -23,10 +21,8 @@ struct RecipeImage: View {
     }
 }
 
-/// One recipe in a list: its photo thumbnail or icon, its name, and a summary line.
 struct RecipeRow: View {
     let recipe: Recipe
-    /// Replaces the summary line, e.g. "93% match • Dinner • 35 min • Serves 4".
     var detail: String?
 
     var body: some View {
@@ -58,7 +54,6 @@ struct RecipeRow: View {
     }
 }
 
-/// A gray caption above a control, as used in the recipe form.
 struct CaptionedField<Content: View>: View {
     let caption: String
     @ViewBuilder let content: Content

@@ -1,20 +1,16 @@
 import SwiftUI
 
-/// Form for creating a recipe or editing an existing one, shown as a sheet. Save writes to `RecipeStore`.
 struct RecipeFormView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
     private let existingRecipe: Recipe?
-    /// The recipe as the form opened, for the icon rule.
     private let original: Recipe
 
-    /// Name, category, cook time, servings, vegetarian and photo are edited on this copy directly.
     @State private var draft: Recipe
     @State private var keywordsText: String
     @State private var ingredientsText: String
     @State private var stepsText: String
-    /// Decoded once, so typing doesn't re-decode the photo on every keystroke.
     @State private var photoPreview: UIImage?
 
     @State private var isShowingLibrary = false
@@ -22,9 +18,6 @@ struct RecipeFormView: View {
     @State private var isConfirmingDelete = false
     @State private var isDeleteConfirmed = false
 
-    /// - Parameters:
-    ///   - recipe: The recipe to edit, or nil to create a new one.
-    ///   - prefill: Starting values for a new recipe, e.g. a scanned photo and suggested name.
     init(recipe: Recipe?, prefill: Recipe? = nil) {
         let start = recipe ?? prefill ?? .blank()
         existingRecipe = recipe
@@ -73,21 +66,17 @@ struct RecipeFormView: View {
                 Text("This can't be undone.")
             }
         }
-        // Swiping the sheet down won't throw away typing; Cancel and Save are the ways out.
         .interactiveDismissDisabled()
         .photoSource(showLibrary: $isShowingLibrary, showCamera: $isShowingCamera) { image in
             draft.setPhoto(image)
             photoPreview = image
         }
         .onDisappear {
-            // Delete only once the sheet has closed, so the detail screen underneath can go back cleanly.
             if isDeleteConfirmed, let id = existingRecipe?.id {
                 store.delete(id: id)
             }
         }
     }
-
-    // MARK: - Sections
 
     private var photoSection: some View {
         VStack(spacing: 8) {
@@ -150,7 +139,7 @@ struct RecipeFormView: View {
         }
 
         Toggle("Vegetarian", isOn: $draft.isVegetarian)
-            .tint(.green)  // the standard switch colour, instead of the app's dark-gray accent
+            .tint(.green)
             .boxed(padding: 8)
 
         CaptionedField(caption: "Keywords for photo matching (comma-separated)") {
@@ -175,14 +164,10 @@ struct RecipeFormView: View {
         }
     }
 
-    // MARK: - Logic
-
     private var trimmedName: String {
         draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// New recipes use their category's icon. Existing ones keep a custom icon, but follow the category
-    /// if they were using the old category's icon.
     private func iconName(for category: RecipeCategory) -> String {
         if existingRecipe == nil || original.symbolName == original.category.symbolName {
             return category.symbolName

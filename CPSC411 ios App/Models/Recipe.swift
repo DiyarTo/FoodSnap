@@ -6,7 +6,6 @@ enum RecipeCategory: String, CaseIterable {
     case dinner = "Dinner"
     case dessert = "Dessert"
 
-    /// Icon used for new recipes in this category until they get a photo.
     var symbolName: String {
         switch self {
         case .breakfast: "cup.and.saucer"
@@ -27,8 +26,6 @@ struct Recipe: Identifiable, Equatable {
     var ingredients: [String]
     var steps: [String]
 
-    /// Extra words used to match a scanned photo to this recipe (e.g. "pizza", "flatbread").
-    /// The words in the recipe's name are matched too.
     var keywords: [String]
 
     var symbolName: String
@@ -43,13 +40,11 @@ struct Recipe: Identifiable, Equatable {
         "\(category.rawValue) • \(cookTimeMinutes) min • Serves \(servings)"
     }
 
-    /// Stores a photo (pass nil to remove it) plus a small square thumbnail for list rows.
     mutating func setPhoto(_ image: UIImage?) {
         photoData = image?.jpegData(compressionQuality: 0.85)
         thumbnailData = image?.squareThumbnail(side: 44).jpegData(compressionQuality: 0.8)
     }
 
-    /// Starting values for a brand-new recipe.
     static func blank(category: RecipeCategory = .dinner) -> Recipe {
         Recipe(name: "", category: category, cookTimeMinutes: 30, servings: 2, isVegetarian: false,
                ingredients: [], steps: [], keywords: [], symbolName: category.symbolName)
@@ -57,7 +52,6 @@ struct Recipe: Identifiable, Equatable {
 }
 
 extension Recipe {
-    /// One item per line, without blank lines or any "1." / "2)" / "•" / "-" the user typed in front.
     static func lines(from text: String) -> [String] {
         text.split(whereSeparator: \.isNewline)
             .map { line in
@@ -67,7 +61,6 @@ extension Recipe {
             .filter { !$0.isEmpty }
     }
 
-    /// Comma- or newline-separated keywords, lowercased, with blanks and duplicates removed.
     static func keywords(from text: String) -> [String] {
         var seen = Set<String>()
         return text.split(whereSeparator: { $0 == "," || $0.isNewline })

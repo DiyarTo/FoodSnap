@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Every recipe in the cookbook, oldest first. Swipe a row left to delete it.
 struct RecipeListView: View {
     @Environment(RecipeStore.self) private var store
     @State private var isAddingRecipe = false

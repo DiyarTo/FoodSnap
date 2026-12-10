@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// App entry point. Replaces the UIKit AppDelegate + SceneDelegate.
 @main
 struct FoodSnapApp: App {
     @Environment(\.scenePhase) private var scenePhase
@@ -14,7 +13,6 @@ struct FoodSnapApp: App {
                 .preferredColorScheme(.light)
         }
         .onChange(of: scenePhase) { _, phase in
-            // Write any pending changes when the app goes to the background.
             if phase == .background { store.save() }
         }
     }

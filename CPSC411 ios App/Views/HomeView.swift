@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The launch screen: a tagline, the live recipe count, and the app's three main actions.
 struct HomeView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -9,7 +8,6 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                // Tighter spacing in landscape on iPhone so everything fits without scrolling.
                 VStack(spacing: verticalSizeClass == .compact ? 20 : 40) {
                     VStack(spacing: 12) {
                         Text("Snap a dish, find the recipe.")
@@ -29,7 +27,6 @@ struct HomeView: View {
                 }
                 .frame(maxWidth: 500)
                 .padding(Theme.margin)
-                // Centered when it fits; scrolls instead of squashing when it doesn't (landscape, large text).
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
