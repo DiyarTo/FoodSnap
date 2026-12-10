@@ -1,21 +1,17 @@
 import SwiftUI
 
-/// What Matches shows: the scanned photo plus either Vision's labels or a dish name the user typed.
 struct MatchRequest: Hashable, Identifiable {
     let id = UUID()
     let photo: UIImage
     let labels: [FoodLabel]
-    /// Set when the user typed the dish name because the photo couldn't be recognized.
     let typedDishName: String?
 
-    /// Matches for what Vision recognized in the photo.
     init(photo: UIImage, labels: [FoodLabel]) {
         self.photo = photo
         self.labels = labels
         self.typedDishName = nil
     }
 
-    /// Matches for a dish name the user typed instead.
     init(photo: UIImage, typedDishName: String) {
         self.photo = photo
         self.labels = RecipeMatcher.labels(forTyped: typedDishName)
@@ -26,13 +22,11 @@ struct MatchRequest: Hashable, Identifiable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
-/// Recipes that match a scanned photo, best match first, with an option to save the photo as a new recipe.
 struct MatchResultsView: View {
     let request: MatchRequest
     @Environment(RecipeStore.self) private var store
     @State private var newRecipeDraft: Recipe?
 
-    /// Recomputed whenever recipes change, so a recipe saved from here appears straight away.
     private var matches: [RecipeMatch] {
         RecipeMatcher.matches(for: request.labels, in: store.recipes)
     }
@@ -47,13 +41,10 @@ struct MatchResultsView: View {
                     .listRowBackground(Theme.box)
                 }
             } header: {
-                // The photo and button live in the section's header and footer, which (unlike rows)
-                // aren't clipped to the list's rounded corners.
                 VStack(alignment: .leading, spacing: 12) {
                     RecipeImage(photo: request.photo, symbolName: "photo")
                         .frame(height: 200)
                         .accessibilityHidden(true)
-                    // A fixed colour: `.secondary` would dim again on top of the header's own dimming.
                     Text(description)
                         .foregroundStyle(Color(uiColor: .secondaryLabel))
                     Text("Matching Recipes")
@@ -61,7 +52,7 @@ struct MatchResultsView: View {
                         .foregroundStyle(Color(uiColor: .secondaryLabel))
                         .padding(.top, 12)
                 }
-                .font(.body)  // headers default to a smaller font
+                .font(.body)
                 .textCase(nil)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
             } footer: {
@@ -71,7 +62,7 @@ struct MatchResultsView: View {
                     }
                     Button("Add as New Recipe", action: addAsNewRecipe)
                         .buttonStyle(.box)
-                        .font(.body)  // footers default to a smaller font
+                        .font(.body)
                 }
                 .padding(.top, 8)
                 .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0))
@@ -102,14 +93,12 @@ struct MatchResultsView: View {
             ?? "No recipes in your cookbook match this photo."
     }
 
-    /// Percentages only mean something for photo recognition, not for a typed name.
     private func detail(for match: RecipeMatch) -> String {
         request.typedDishName == nil
             ? "\(Self.percent(match.confidence)) match • \(match.recipe.summaryText)"
             : match.recipe.summaryText
     }
 
-    /// Opens the new-recipe form with this photo, and a name and keywords taken from what was recognized or typed.
     private func addAsNewRecipe() {
         let suggestions = request.typedDishName.map { [$0.lowercased()] }
             ?? RecipeMatcher.topLabels(request.labels).map(\.name)

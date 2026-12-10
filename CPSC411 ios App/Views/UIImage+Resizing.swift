@@ -1,7 +1,6 @@
 import UIKit
 
 extension UIImage {
-    /// An upright copy at most `maxDimension` pixels on its longest side. Keeps saved photos a sensible size.
     func downscaled(maxDimension: CGFloat) -> UIImage {
         let scale = min(1, maxDimension / max(size.width, size.height))
         let newSize = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
@@ -12,7 +11,6 @@ extension UIImage {
         }
     }
 
-    /// A square, center-cropped thumbnail `side` points wide, for list rows.
     func squareThumbnail(side: CGFloat) -> UIImage {
         let scale = max(side / size.width, side / size.height)
         let drawSize = CGSize(width: size.width * scale, height: size.height * scale)

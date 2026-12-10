@@ -21,7 +21,6 @@ struct RecipeMatcherTests {
     @Test func pluralAndMultiWordLabelsMatch() {
         #expect(names(for: [FoodLabel(name: "baked goods", confidence: 0.6),
                             FoodLabel(name: "tacos", confidence: 0.4)]) == ["Chocolate Chip Cookies", "Chicken Tacos"])
-        // Falls back to the last word: "tomato soup" → "soup".
         #expect(names(for: [FoodLabel(name: "tomato soup", confidence: 0.7)]) == ["Tomato Basil Soup"])
     }
 
@@ -31,7 +30,6 @@ struct RecipeMatcherTests {
     }
 
     @Test func tiesGoToTheRecipeNamedAfterTheLabel() {
-        // Vision scored a pancake photo "baked goods 0.44" and "pancake 0.44"; cookies have the "baked goods" keyword.
         #expect(names(for: [FoodLabel(name: "baked goods", confidence: 0.44),
                             FoodLabel(name: "pancake", confidence: 0.44)]) == ["Fluffy Pancakes", "Chocolate Chip Cookies"])
     }
@@ -66,7 +64,6 @@ struct RecipeMatcherTests {
         #expect(names(for: RecipeMatcher.labels(forTyped: "Pizza slice")) == ["Margherita Pizza"])
         #expect(names(for: RecipeMatcher.labels(forTyped: "sushi")).isEmpty)
 
-        // The full phrase outranks a single shared word.
         var chickenSoup = Recipe.blank()
         chickenSoup.name = "Chicken Noodle Soup"
         let matches = RecipeMatcher.matches(for: RecipeMatcher.labels(forTyped: "chicken tacos"),
@@ -134,7 +131,6 @@ struct RecipeStoreTests {
         let reopened = RecipeStore(container: container)
         #expect(reopened.recipe(withID: recipe.id) == recipe)
         #expect(reopened.recipe(withID: recipe.id)?.photo != nil)
-        // Square and at least 44px; reloaded from JPEG at scale 1, so it's 44pt × the screen scale in pixels.
         let thumbnail = try #require(reopened.recipe(withID: recipe.id)?.photoThumbnail)
         #expect(thumbnail.size.width == thumbnail.size.height && thumbnail.size.width >= 44)
 

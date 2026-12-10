@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// One recipe: photo or icon, category, name, stat tiles, ingredients and steps.
-/// It looks the recipe up by ID, so it always shows the saved version, and goes back if it's deleted.
 struct RecipeDetailView: View {
     let recipeID: UUID
     @Environment(RecipeStore.self) private var store

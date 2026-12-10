@@ -2,7 +2,6 @@ import ImageIO
 import UIKit
 import Vision
 
-/// Recognizes what's in a photo using Apple's built-in, on-device image classifier (no network needed).
 enum FoodClassifier {
     enum ClassifierError: LocalizedError {
         case unreadableImage
@@ -18,7 +17,6 @@ enum FoodClassifier {
         }
     }
 
-    /// Labels Vision sees in the photo (e.g. "pizza" at 93%), most confident first.
     static func labels(for image: UIImage, minimumConfidence: Float = 0.05) async throws -> [FoodLabel] {
         guard let cgImage = image.cgImage else { throw ClassifierError.unreadableImage }
         let observations: [ClassificationObservation]
@@ -27,8 +25,6 @@ enum FoodClassifier {
                 .perform(on: cgImage, orientation: CGImagePropertyOrientation(image.imageOrientation))
         } catch {
             #if targetEnvironment(simulator)
-            // The classifier needs the Neural Engine/GPU, which the Simulator doesn't provide
-            // ("Failed to create espresso context"). Its CPU fallback there returns meaningless labels.
             throw ClassifierError.unavailableInSimulator
             #else
             throw error

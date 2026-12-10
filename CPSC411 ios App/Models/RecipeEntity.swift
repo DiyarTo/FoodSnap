@@ -1,7 +1,5 @@
 import CoreData
 
-/// Core Data object that stores one `Recipe`. Lists (ingredients, steps, keywords) are saved one item per line.
-/// `RecipeStore` converts between this and the `Recipe` struct the rest of the app uses.
 @objc(RecipeEntity)
 nonisolated final class RecipeEntity: NSManagedObject {
     @NSManaged var id: UUID

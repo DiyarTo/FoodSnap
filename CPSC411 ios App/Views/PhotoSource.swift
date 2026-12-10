@@ -2,13 +2,10 @@ import PhotosUI
 import SwiftUI
 
 enum PhotoSource {
-    /// False in some Simulators and on devices without a camera.
     static var isCameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 }
 
 extension View {
-    /// Attaches the photo library picker and the camera to a view. Set either binding to true to show it;
-    /// the chosen photo arrives in `onPick`, downscaled to at most 1,600 px for storage.
     func photoSource(showLibrary: Binding<Bool>, showCamera: Binding<Bool>,
                      onPick: @escaping (UIImage) -> Void) -> some View {
         modifier(PhotoSourceModifier(showLibrary: showLibrary, showCamera: showCamera, onPick: onPick))
@@ -41,7 +38,6 @@ private struct PhotoSourceModifier: ViewModifier {
     }
 }
 
-/// SwiftUI has no camera view, so this wraps UIKit's `UIImagePickerController`.
 private struct CameraPicker: UIViewControllerRepresentable {
     let onPick: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss

@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// The app's plain, wireframe-style look: gray boxes, square corners, black text, and system fonts
-/// that follow the user's text size.
 enum Theme {
     static let accent = Color(uiColor: .darkGray)
     static let box = Color(white: 0.88)
@@ -9,7 +7,6 @@ enum Theme {
     static let margin: CGFloat = 20
 }
 
-/// The full-width gray button used throughout the app. Destructive buttons get red text.
 struct BoxButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -35,7 +32,6 @@ extension ButtonStyle where Self == BoxButtonStyle {
 }
 
 extension View {
-    /// A gray box behind a field, tile or row, filling the available width.
     func boxed(padding: CGFloat = 8) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)

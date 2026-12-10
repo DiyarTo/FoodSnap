@@ -2,13 +2,10 @@ import CoreData
 import Foundation
 import Observation
 
-/// The cookbook. Recipes are saved with Core Data so they survive relaunches.
-/// It's `@Observable`: any SwiftUI view that reads `recipes` redraws when they change.
 @Observable
 final class RecipeStore {
     static let shared = RecipeStore(container: makeContainer())
 
-    /// All recipes, oldest first (the built-in samples, then the user's own).
     private(set) var recipes: [Recipe] = []
 
     private let container: NSPersistentContainer
@@ -43,7 +40,6 @@ final class RecipeStore {
         saveAndReload()
     }
 
-    /// Writes any pending changes to disk.
     func save() {
         guard context.hasChanges else { return }
         do {
@@ -54,9 +50,6 @@ final class RecipeStore {
         }
     }
 
-    // MARK: - Core Data setup
-
-    /// Loaded once and shared, so every container (including in-memory ones in tests) uses the same model.
     static let model: NSManagedObjectModel = {
         guard let url = Bundle(for: RecipeEntity.self).url(forResource: "CPSC411_ios_App", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: url) else {
@@ -74,7 +67,6 @@ final class RecipeStore {
             if let error { print("Failed to load recipe store: \(error)") }
         }
 
-        // A store left by an older development build may not match the current model. Start fresh instead of crashing.
         if container.persistentStoreCoordinator.persistentStores.isEmpty,
            let url = container.persistentStoreDescriptions.first?.url {
             try? container.persistentStoreCoordinator.destroyPersistentStore(at: url, type: .sqlite)
@@ -85,12 +77,8 @@ final class RecipeStore {
         return container
     }
 
-    // MARK: - Private
-
     private static let didSeedSamplesKey = "FoodSnapDidSeedSamples"
 
-    /// Adds the sample recipes the first time a store is created. The flag lives in the store's own metadata,
-    /// so deleting every recipe doesn't bring the samples back.
     private func seedSamplesIfNeeded() {
         let coordinator = container.persistentStoreCoordinator
         guard let store = coordinator.persistentStores.first else { return }
@@ -99,7 +87,6 @@ final class RecipeStore {
 
         for (index, sample) in Recipe.samples.enumerated() {
             let entity = RecipeEntity(context: context)
-            // Dates at the start of 1970 keep the samples in order, ahead of anything the user adds.
             entity.createdAt = Date(timeIntervalSince1970: TimeInterval(index))
             apply(sample, to: entity)
         }

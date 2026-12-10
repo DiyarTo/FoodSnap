@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Take or choose a photo of a dish, then find the recipes in the cookbook that match it.
 struct ScanFoodView: View {
     @Environment(Navigator.self) private var navigator
     @State private var photo: UIImage?
@@ -8,7 +7,6 @@ struct ScanFoodView: View {
     @State private var isShowingCamera = false
     @State private var isSearching = false
 
-    /// Set when recognition fails; shows the alert where the user can type the dish name instead.
     @State private var recognitionError: String?
     @State private var typedDishName = ""
 
@@ -24,7 +22,6 @@ struct ScanFoodView: View {
                     .foregroundStyle(.secondary)
 
                 HStack(spacing: 12) {
-                    // There's no camera in some Simulators, so the button is disabled there.
                     Button("Take Photo") { isShowingCamera = true }
                         .disabled(!PhotoSource.isCameraAvailable || isSearching)
                     Button("Choose from Library") { isShowingLibrary = true }
@@ -78,7 +75,6 @@ struct ScanFoodView: View {
                 let labels = try await FoodClassifier.labels(for: photo)
                 navigator.path.append(.matches(MatchRequest(photo: photo, labels: labels)))
             } catch {
-                // Fallback when the photo can't be recognized (always the case in the Simulator).
                 typedDishName = ""
                 recognitionError = error.localizedDescription
             }
