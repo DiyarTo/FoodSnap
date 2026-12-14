@@ -3,6 +3,7 @@ import Testing
 import UIKit
 @testable import CPSC411_ios_App
 
+/// Matching and ranking.
 @MainActor
 struct RecipeMatcherTests {
     let recipes = Recipe.samples
@@ -78,6 +79,7 @@ struct RecipeMatcherTests {
     }
 }
 
+/// Form text parsing.
 @MainActor
 struct RecipeTextParsingTests {
     @Test func linesDropBlanksAndTypedNumbering() {
@@ -90,6 +92,7 @@ struct RecipeTextParsingTests {
     }
 }
 
+/// Saving and loading recipes.
 @MainActor
 struct RecipeStoreTests {
     private func makeStore() -> (RecipeStore, NSPersistentContainer) {

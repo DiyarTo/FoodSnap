@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// One recipe's details.
 struct RecipeDetailView: View {
     let recipeID: UUID
     @Environment(RecipeStore.self) private var store
@@ -23,6 +24,7 @@ struct RecipeDetailView: View {
         .sheet(item: $editingRecipe) { recipe in
             RecipeFormView(recipe: recipe)
         }
+        // Go back if the recipe is deleted.
         .onChange(of: recipe == nil) { _, isDeleted in
             if isDeleted { dismiss() }
         }

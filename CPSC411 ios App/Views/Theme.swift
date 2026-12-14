@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Shared colors and spacing.
 enum Theme {
     static let accent = Color(uiColor: .darkGray)
     static let box = Color(white: 0.88)
@@ -7,6 +8,7 @@ enum Theme {
     static let margin: CGFloat = 20
 }
 
+/// Full-width gray button.
 struct BoxButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -28,10 +30,12 @@ struct BoxButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == BoxButtonStyle {
+    /// Enables `.buttonStyle(.box)`.
     static var box: BoxButtonStyle { BoxButtonStyle() }
 }
 
 extension View {
+    /// Gray box behind a view.
     func boxed(padding: CGFloat = 8) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)

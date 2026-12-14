@@ -1,17 +1,20 @@
 import PhotosUI
 import SwiftUI
 
+/// Photo library and camera helpers.
 enum PhotoSource {
     static var isCameraAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 }
 
 extension View {
+    /// Shows the library or camera; returns a downscaled photo.
     func photoSource(showLibrary: Binding<Bool>, showCamera: Binding<Bool>,
                      onPick: @escaping (UIImage) -> Void) -> some View {
         modifier(PhotoSourceModifier(showLibrary: showLibrary, showCamera: showCamera, onPick: onPick))
     }
 }
 
+/// Attaches the pickers to a view.
 private struct PhotoSourceModifier: ViewModifier {
     @Binding var showLibrary: Bool
     @Binding var showCamera: Bool
@@ -38,6 +41,7 @@ private struct PhotoSourceModifier: ViewModifier {
     }
 }
 
+/// UIKit camera for SwiftUI.
 private struct CameraPicker: UIViewControllerRepresentable {
     let onPick: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -53,6 +57,7 @@ private struct CameraPicker: UIViewControllerRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
+    /// Receives the camera's result.
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
         let parent: CameraPicker
 

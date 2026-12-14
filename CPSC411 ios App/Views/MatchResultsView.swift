@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// A photo with its labels or a typed dish name.
 struct MatchRequest: Hashable, Identifiable {
     let id = UUID()
     let photo: UIImage
@@ -22,11 +23,13 @@ struct MatchRequest: Hashable, Identifiable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
+/// Recipes matching a photo, best first.
 struct MatchResultsView: View {
     let request: MatchRequest
     @Environment(RecipeStore.self) private var store
     @State private var newRecipeDraft: Recipe?
 
+    /// Recomputed when recipes change.
     private var matches: [RecipeMatch] {
         RecipeMatcher.matches(for: request.labels, in: store.recipes)
     }
@@ -99,6 +102,7 @@ struct MatchResultsView: View {
             : match.recipe.summaryText
     }
 
+    /// Opens a new recipe pre-filled from the photo.
     private func addAsNewRecipe() {
         let suggestions = request.typedDishName.map { [$0.lowercased()] }
             ?? RecipeMatcher.topLabels(request.labels).map(\.name)

@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// A recipe photo, or its icon on gray.
 struct RecipeImage: View {
     let photo: UIImage?
     let symbolName: String
@@ -21,6 +22,7 @@ struct RecipeImage: View {
     }
 }
 
+/// A list row: thumbnail, name, summary.
 struct RecipeRow: View {
     let recipe: Recipe
     var detail: String?
@@ -54,6 +56,7 @@ struct RecipeRow: View {
     }
 }
 
+/// A caption above a form control.
 struct CaptionedField<Content: View>: View {
     let caption: String
     @ViewBuilder let content: Content

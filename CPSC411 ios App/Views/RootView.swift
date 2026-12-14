@@ -1,6 +1,7 @@
 import Observation
 import SwiftUI
 
+/// Screens on the navigation stack.
 enum Route: Hashable {
     case scanFood
     case recipes
@@ -8,11 +9,13 @@ enum Route: Hashable {
     case matches(MatchRequest)
 }
 
+/// Holds the navigation path.
 @Observable
 final class Navigator {
     var path: [Route] = []
 }
 
+/// Navigation stack, rooted at Home.
 struct RootView: View {
     @State private var navigator = Navigator()
 

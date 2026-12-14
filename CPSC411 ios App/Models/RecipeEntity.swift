@@ -1,5 +1,6 @@
 import CoreData
 
+/// Core Data object for one recipe.
 @objc(RecipeEntity)
 nonisolated final class RecipeEntity: NSManagedObject {
     @NSManaged var id: UUID

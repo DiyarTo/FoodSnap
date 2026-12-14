@@ -1,6 +1,7 @@
 import UIKit
 
 extension UIImage {
+    /// Upright copy, at most `maxDimension` px.
     func downscaled(maxDimension: CGFloat) -> UIImage {
         let scale = min(1, maxDimension / max(size.width, size.height))
         let newSize = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
@@ -11,6 +12,7 @@ extension UIImage {
         }
     }
 
+    /// Center-cropped square thumbnail.
     func squareThumbnail(side: CGFloat) -> UIImage {
         let scale = max(side / size.width, side / size.height)
         let drawSize = CGSize(width: size.width * scale, height: size.height * scale)

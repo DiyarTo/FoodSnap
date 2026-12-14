@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Add or edit a recipe.
 struct RecipeFormView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -18,6 +19,7 @@ struct RecipeFormView: View {
     @State private var isConfirmingDelete = false
     @State private var isDeleteConfirmed = false
 
+    /// Pass nil to create a recipe.
     init(recipe: Recipe?, prefill: Recipe? = nil) {
         let start = recipe ?? prefill ?? .blank()
         existingRecipe = recipe
@@ -66,11 +68,13 @@ struct RecipeFormView: View {
                 Text("This can't be undone.")
             }
         }
+        // Don't lose typing to a swipe.
         .interactiveDismissDisabled()
         .photoSource(showLibrary: $isShowingLibrary, showCamera: $isShowingCamera) { image in
             draft.setPhoto(image)
             photoPreview = image
         }
+        // Delete after the sheet closes.
         .onDisappear {
             if isDeleteConfirmed, let id = existingRecipe?.id {
                 store.delete(id: id)
@@ -168,6 +172,7 @@ struct RecipeFormView: View {
         draft.name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Category icon, unless the recipe has its own.
     private func iconName(for category: RecipeCategory) -> String {
         if existingRecipe == nil || original.symbolName == original.category.symbolName {
             return category.symbolName
@@ -175,6 +180,7 @@ struct RecipeFormView: View {
         return original.symbolName
     }
 
+    /// Saves the form to the store.
     private func save() {
         var recipe = draft
         recipe.name = trimmedName

@@ -2,7 +2,9 @@ import ImageIO
 import UIKit
 import Vision
 
+/// Classifies photos with Vision, on device.
 enum FoodClassifier {
+    /// Errors shown to the user.
     enum ClassifierError: LocalizedError {
         case unreadableImage
         case unavailableInSimulator
@@ -17,6 +19,7 @@ enum FoodClassifier {
         }
     }
 
+    /// Labels for a photo, most confident first.
     static func labels(for image: UIImage, minimumConfidence: Float = 0.05) async throws -> [FoodLabel] {
         guard let cgImage = image.cgImage else { throw ClassifierError.unreadableImage }
         let observations: [ClassificationObservation]
@@ -24,6 +27,7 @@ enum FoodClassifier {
             observations = try await ClassifyImageRequest()
                 .perform(on: cgImage, orientation: CGImagePropertyOrientation(image.imageOrientation))
         } catch {
+            // Vision's classifier doesn't run in the Simulator.
             #if targetEnvironment(simulator)
             throw ClassifierError.unavailableInSimulator
             #else
@@ -37,6 +41,7 @@ enum FoodClassifier {
     }
 }
 
+/// Converts a UIImage orientation for Vision.
 private extension CGImagePropertyOrientation {
     init(_ orientation: UIImage.Orientation) {
         switch orientation {

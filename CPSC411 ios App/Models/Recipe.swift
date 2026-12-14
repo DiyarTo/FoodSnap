@@ -1,11 +1,13 @@
 import UIKit
 
+/// Recipe categories.
 enum RecipeCategory: String, CaseIterable {
     case breakfast = "Breakfast"
     case lunch = "Lunch"
     case dinner = "Dinner"
     case dessert = "Dessert"
 
+    /// Default icon for the category.
     var symbolName: String {
         switch self {
         case .breakfast: "cup.and.saucer"
@@ -16,6 +18,7 @@ enum RecipeCategory: String, CaseIterable {
     }
 }
 
+/// One recipe.
 struct Recipe: Identifiable, Equatable {
     var id = UUID()
     var name: String
@@ -26,6 +29,7 @@ struct Recipe: Identifiable, Equatable {
     var ingredients: [String]
     var steps: [String]
 
+    /// Extra words for photo matching.
     var keywords: [String]
 
     var symbolName: String
@@ -40,11 +44,13 @@ struct Recipe: Identifiable, Equatable {
         "\(category.rawValue) • \(cookTimeMinutes) min • Serves \(servings)"
     }
 
+    /// Stores a photo and thumbnail; nil removes both.
     mutating func setPhoto(_ image: UIImage?) {
         photoData = image?.jpegData(compressionQuality: 0.85)
         thumbnailData = image?.squareThumbnail(side: 44).jpegData(compressionQuality: 0.8)
     }
 
+    /// An empty new recipe.
     static func blank(category: RecipeCategory = .dinner) -> Recipe {
         Recipe(name: "", category: category, cookTimeMinutes: 30, servings: 2, isVegetarian: false,
                ingredients: [], steps: [], keywords: [], symbolName: category.symbolName)
@@ -52,6 +58,7 @@ struct Recipe: Identifiable, Equatable {
 }
 
 extension Recipe {
+    /// One item per line, without blanks or typed numbering.
     static func lines(from text: String) -> [String] {
         text.split(whereSeparator: \.isNewline)
             .map { line in
@@ -61,6 +68,7 @@ extension Recipe {
             .filter { !$0.isEmpty }
     }
 
+    /// Lowercased, de-duplicated keywords.
     static func keywords(from text: String) -> [String] {
         var seen = Set<String>()
         return text.split(whereSeparator: { $0 == "," || $0.isNewline })
@@ -70,6 +78,7 @@ extension Recipe {
 }
 
 extension Recipe {
+    /// Sample recipes added on first launch.
     static let samples: [Recipe] = [
         Recipe(name: "Margherita Pizza",
                category: .dinner, cookTimeMinutes: 35, servings: 4, isVegetarian: true,

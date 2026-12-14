@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// All recipes; swipe to delete.
 struct RecipeListView: View {
     @Environment(RecipeStore.self) private var store
     @State private var isAddingRecipe = false

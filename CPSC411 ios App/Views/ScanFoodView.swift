@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Pick a photo and find matching recipes.
 struct ScanFoodView: View {
     @Environment(Navigator.self) private var navigator
     @State private var photo: UIImage?
@@ -7,6 +8,7 @@ struct ScanFoodView: View {
     @State private var isShowingCamera = false
     @State private var isSearching = false
 
+    /// Set when recognition fails.
     @State private var recognitionError: String?
     @State private var typedDishName = ""
 
@@ -49,6 +51,7 @@ struct ScanFoodView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarRole(.editor)
         .photoSource(showLibrary: $isShowingLibrary, showCamera: $isShowingCamera) { photo = $0 }
+        // Fallback: type the dish name.
         .alert("Couldn't Analyze Photo", isPresented: isShowingRecognitionError) {
             TextField("e.g. pizza, tacos, soup", text: $typedDishName)
                 .textInputAutocapitalization(.never)
@@ -66,6 +69,7 @@ struct ScanFoodView: View {
         Binding(get: { recognitionError != nil }, set: { if !$0 { recognitionError = nil } })
     }
 
+    /// Classifies the photo, then opens Matches.
     private func findMatches() {
         guard let photo else { return }
         isSearching = true
@@ -81,6 +85,7 @@ struct ScanFoodView: View {
         }
     }
 
+    /// Opens Matches for a typed name.
     private func showMatches(forTypedDishName name: String) {
         let dishName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let photo, !dishName.isEmpty else { return }

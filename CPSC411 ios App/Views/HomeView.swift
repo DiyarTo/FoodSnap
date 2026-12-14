@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// The launch screen.
 struct HomeView: View {
     @Environment(RecipeStore.self) private var store
     @Environment(\.verticalSizeClass) private var verticalSizeClass
